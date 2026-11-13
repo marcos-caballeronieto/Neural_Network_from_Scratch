@@ -73,7 +73,8 @@ mean_squared_error = np.square(real_labels - output_values)
 total_mse = np.sum(mean_squared_error) / mean_squared_error.size # This is the function we want to minimize
 
 
-###---------- Backpropagation logic
+###---------- Backpropagation logic V1
+# When creating the functional version I realised this version did not make sense for the rest of layers other than the last one
 learning_rate = 1
 epochs = 20 # multiple epoch will be adapted later
 #weigth_change = learning_rate * output_unit_error # Output unit error is the gradient of the error with respect to each parameter 
@@ -119,10 +120,39 @@ value2_cache = hidden_layer_2
 final_derivative = np.matmul(np.transpose(hidden_layer_2), mse_derivative)
 old_weigths = output_matrix
 new_weigths = old_weigths - (learning_rate * final_derivative)
-with np.printoptions(precision=4, suppress=True):
-    print(final_derivative)
-    print(old_weigths)
-    print(new_weigths)
+
+###---------- Backpropagation logic V2
+
+def backpropagation(self, real_labels):
+        for n in range(self.nlayers - 2, -1, -1):
+            if n == (self.nlayers -2):
+                Y_derivative = sigmoid_derivative(self.z_cache_arrays[-1])
+                mse_derivative = - 2/self.layer_arrays[-1].size * (real_labels - self.layer_arrays[-1]) * Y_derivative
+                final_derivative_w = np.matmul(np.transpose(self.layer_arrays[n]), mse_derivative)
+                # For the bias the derivative of z with respect to b is just 1 so it is mse_derivative in this case
+                final_derivative_b = mse_derivative
+                # We use the previus derivative until the point before derivating respect to the weigth (mse_derivative)
+                previous_derivative = mse_derivative
+            else:
+                # The weigths in the last layer only affect the connection between one output and one hidden neuron from the previus layer
+                # Meanwhile the weigths in the hidden layer have an effect on more than one neuron in the second next layer
+                # When it comes to the derivative this means that derviatives from hidden layers before the last one are composed by the previous 
+                # Multiplied by the derviative of the previous layer with respesct to the new weigths
+                # When it comes to the shapes the final derivative has the same shape as its corresponding weigths
+                # final_derivative = previous_derivative * new_derivative_1 + previous_derivative * new_derivative_2
+                # The new derivative is the previous derivative dL/dz(n+1) multiplied by dz(n+1)/da(n) * da(n)/dz(n) * dz(n)/dw(n)
+                # dz(n+1)/da(n) = w(n+1)
+                # da(n)/dz(n) = relu derivative
+                # dz(n)/dw(n) = a(n-1)
+                previous_derivative = np.matmul(previous_derivative, np.transpose(self.weigth_matrices[n + 1])) # (1x10) * (15X10)T = (1x15)
+                dadz = previous_derivative * relu_derivative(self.z_cache_arrays[n])
+                final_derivative_w = np.matmul(np.transpose(self.layer_arrays[n]), dadz) # (1x15)T * (1x15) = (15x15) 
+                final_derivative_b = dadz
+                previous_derivative = dadz
+            old_weigths = self.weigth_matrices[n]
+            self.weigth_matrices[n] = old_weigths - (self.learning_rate * final_derivative_w)
+            old_bias = self.bias_arrays[n]
+            self.bias_arrays[n] = old_bias - (self.learning_rate * final_derivative_b)
 
 
 ###---------- First Simple Benchmark
