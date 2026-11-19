@@ -90,9 +90,15 @@ class FirstNeuralNetwork:
     def predict(self, input_data):
         for n in range(0, len(input_data)):
             self.feed_forward(input_data[n])
-            print(input_data[n])
-            print(self.layer_arrays[-1])
-            print(self.calculate_loss_function(input_data[n]))
+            results = self.transform_predictions(self.layer_arrays[-1])
+            return results 
+
+    def transform_predictions(self, pred_vector):
+        output = np.zeros(pred_vector.shape)
+        output[0,np.argmax(pred_vector, axis=None)] = 1
+        return output
+
+
 
 
 
@@ -100,7 +106,7 @@ class FirstNeuralNetwork:
     
         
 
-nn1 = FirstNeuralNetwork([10,10,15,10],100,0.2)
+nn1 = FirstNeuralNetwork([10,20,30,10],100,0.2)
 
 ###---------- First Simple Benchmark
 # Just to see if the most basic approach works, I will try to make the model learn a list of numbers from 0 to 9, with the input being a one-hot encoded vector of length 10, and the output being the same vector.
@@ -114,6 +120,6 @@ def create_benchmark_vector(length):
             labels.append(one_hot_vector)
     return vector, labels
 
-target_vector, labels = create_benchmark_vector(20)
+target_vector, labels = create_benchmark_vector(100)
 nn1.train(labels, labels)
 nn1.predict(labels)
