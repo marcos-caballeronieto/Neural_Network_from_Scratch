@@ -25,12 +25,28 @@ This file represents the **initial experimental implementation** where I transla
 
 **Purpose:** Validating mathematical understanding, experimenting with matrix dimensions, and deriving backpropagation gradients step by step before refactoring into a clean, reusable class structure.
 
----
 
-### Other Files (Work in Progress)
+### `neural_network_class.py` — Class-Based Implementation
 
-The following files exist but are not yet documented as they are still under active development:
-- `neural_network_class.py` — Class-based refactor with dynamic layer configuration
-- `second_approach.py` — Planned implementation using cross-entropy loss
+The class-based neural network implementation is complete. It accepts a list of layer dimensions, so the input layer, any number of hidden layers, and the output layer can be configured without changing the network logic.
 
-*Documentation for these files will be added as they mature.*
+Implemented functionality:
+- Xavier/He-style random weight initialization and zero-initialized biases
+- ReLU activations for hidden layers and sigmoid activation for the output layer
+- Forward propagation with cached intermediate values
+- Mean Squared Error loss calculation
+- Backpropagation with gradient-descent updates
+- Sample-by-sample training through configurable epochs and learning rate
+- A simple one-hot encoded benchmark for learning the numbers 0 through 9
+
+### Next: MNIST Ingestion, Training, and Evaluation
+
+The next stage is to use the provided MNIST dataset to train and evaluate the neural network on handwritten digit classification.
+
+Planned work:
+- Implement ingestion and preprocessing for the MNIST image and label files
+- Train the class-based network using the MNIST training set
+- Evaluate predictions on the MNIST test set
+- Add precision and other useful classification metrics
+- Report training and evaluation results clearly
+- Explore cross-entropy loss in `second_approach.py`
