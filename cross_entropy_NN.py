@@ -94,13 +94,16 @@ class CrossEntropyNeuralNetwork:
             old_bias = self.bias_arrays[n]
             self.bias_arrays[n] = old_bias - (self.learning_rate * final_derivative_b)
 
-    def train(self, input_data, labels_data):
+    def train(self, input_data, labels_data, val_data, val_labels):
         # Training data must be a list with the input and target values arrays respectively
         # The lists must have the same size
         for epoch in range(0,self.epochs):
             for n in range(0, len(input_data)):
                 self.feed_forward(input_data[n])
                 self.backpropagation(labels_data[n])
+            y_pred = self.predict(val_data)
+            acc = self.calculate_accuracy(y_pred, val_labels)
+            print("Epoch:" + epoch + " accuracy:" + acc)
 
     def predict(self, input_data):
         results = []
