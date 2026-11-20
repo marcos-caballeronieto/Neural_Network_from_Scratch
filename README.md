@@ -39,6 +39,19 @@ Implemented functionality:
 - Sample-by-sample training through configurable epochs and learning rate
 - A simple one-hot encoded benchmark for learning the numbers 0 through 9
 
+### `cross_entropy_NN.py` — Cross-Entropy Neural Network
+
+This implementation extends the class-based network for multiclass classification by replacing the sigmoid output and Mean Squared Error loss with a softmax output and categorical cross-entropy loss.
+
+Implemented functionality:
+- ReLU activations in the hidden layers
+- Numerically stabilized softmax activation in the output layer
+- Categorical cross-entropy loss with clipped predictions
+- Simplified softmax and cross-entropy gradient for backpropagation
+- One-hot prediction transformation based on the most likely class
+- Accuracy calculation for comparing predicted and real labels
+- A one-hot encoded benchmark using a lower learning rate
+
 ### Next: MNIST Ingestion, Training, and Evaluation
 
 The next stage is to use the provided MNIST dataset to train and evaluate the neural network on handwritten digit classification.
@@ -49,4 +62,3 @@ Planned work:
 - Evaluate predictions on the MNIST test set
 - Add precision and other useful classification metrics
 - Report training and evaluation results clearly
-- Explore cross-entropy loss in `second_approach.py`
