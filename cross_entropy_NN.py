@@ -115,6 +115,12 @@ class FirstNeuralNetwork:
         output[0,np.argmax(pred_vector, axis=None)] = 1
         return output
 
+    def calculate_accuracy(self, y_pred, y_real):
+        equal = np.equal(y_pred, y_real)
+        correct_list = [1 if equal[i][0][0] == True else 0 for i in range(0,len(equal))]
+        precision = np.sum(correct_list) / len(correct_list)
+        return precision
+
 
 
 
@@ -139,4 +145,5 @@ def create_benchmark_vector(length):
 
 target_vector, labels = create_benchmark_vector(100)
 nn1.train(labels, labels)
-nn1.predict(labels)
+y_pred = nn1.predict(labels)
+nn1.calculate_accuracy(y_pred, labels)
