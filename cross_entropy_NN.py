@@ -33,7 +33,7 @@ def sigmoid_derivative(array):
 
 
 ### Neural Network Class
-class FirstNeuralNetwork:
+class CrossEntropyNeuralNetwork:
     # Must provide dimensions in a list where the first element is the number of input layer neurons
     # The last one the number of output layer neurons
     # And the rest in the middle, as much as desired, are the number of neurons for each hidden layer
@@ -129,7 +129,7 @@ class FirstNeuralNetwork:
     
         
 
-nn1 = FirstNeuralNetwork([10,20,30,10],100,0.01)
+nn1 = CrossEntropyNeuralNetwork([10,20,30,10],100,0.01)
 
 ###---------- First Simple Benchmark
 # Just to see if the most basic approach works, I will try to make the model learn a list of numbers from 0 to 9, with the input being a one-hot encoded vector of length 10, and the output being the same vector.
