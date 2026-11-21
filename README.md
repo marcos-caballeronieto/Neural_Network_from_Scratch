@@ -52,13 +52,39 @@ Implemented functionality:
 - Accuracy calculation for comparing predicted and real labels
 - A one-hot encoded benchmark using a lower learning rate
 
-### Next: MNIST Ingestion, Training, and Evaluation
+### `batch_NN.py` — Batched Cross-Entropy Neural Network
 
-The next stage is to use the provided MNIST dataset to train and evaluate the neural network on handwritten digit classification.
+The batched implementation adapts the cross-entropy network for training on multiple
+samples at once instead of updating the weights after every individual image.
 
-Planned work:
-- Implement ingestion and preprocessing for the MNIST image and label files
-- Train the class-based network using the MNIST training set
-- Evaluate predictions on the MNIST test set
-- Add precision and other useful classification metrics
-- Report training and evaluation results clearly
+Implemented functionality:
+- Configurable mini-batch training
+- Vectorized forward propagation for a batch of inputs
+- Average gradients calculated across each batch
+- Gradient clipping to keep weight and bias updates stable
+- Numerically stabilized softmax and categorical cross-entropy
+- Validation accuracy reported after every epoch
+- Prediction and accuracy helpers for one-hot or integer labels
+
+The implementation also includes a small 0-9 benchmark and can be run directly with
+`python batch_NN.py`.
+
+### `digit_recognition.ipynb` — Digit Recognition
+
+This notebook applies the from-scratch networks to the provided MNIST-style image
+dataset. It loads the training and test arrays, splits the training data into a 90%
+training set and 10% validation set, flattens each 28x28 image into 784 inputs, and
+normalizes pixel values to the range 0-1.
+
+The digit labels are converted to 10-element one-hot vectors. The network
+architecture uses 784 input neurons, hidden layers such as `30, 40, 20`, and 10
+output neurons for digits 0 through 9. Both the sample-by-sample and mini-batch
+cross-entropy implementations are used for experimentation.
+
+### Next Steps
+
+The next step is to implement a convolutional neural network using Keras or another
+framework such as PyTorch. A convolutional architecture should process the images in
+their 28x28 form, use convolution and pooling layers to learn spatial features, and
+compare its accuracy and training behavior with the current from-scratch dense
+network.
