@@ -50,7 +50,15 @@ class BatchCrossEntropyNN:
         self.z_cache_arrays = [np.empty((1, dimensions[n])) for n in range(1,self.nlayers)]
 
     def feed_forward(self, input_array):
-        self.layer_arrays[0] = input_array
+        input_array = np.asarray(input_array)
+        if input_array.shape[-1] != self.dimensions[0]:
+            raise ValueError(
+                f"Input width must be {self.dimensions[0]}, "
+                f"but received {input_array.shape[-1]}"
+            )
+
+        batch_size = input_array.size // self.dimensions[0]
+        self.layer_arrays[0] = input_array.reshape(batch_size, self.dimensions[0])
         for n in range(self.nlayers - 1):
             product = np.matmul(self.layer_arrays[n], self.weigth_matrices[n])
             z = np.add(product, self.bias_arrays[n])
@@ -77,11 +85,19 @@ class BatchCrossEntropyNN:
     def backpropagation(self, real_labels):
         real_labels = np.asarray(real_labels)
         batch_size = real_labels.shape[0]
+        real_labels = real_labels.reshape(batch_size, -1)
+        if real_labels.shape[1] != self.dimensions[-1]:
+            raise ValueError(
+                f"Label width must be {self.dimensions[-1]}, "
+                f"but received {real_labels.shape[1]}"
+            )
         old_weights = [weights.copy() for weights in self.weigth_matrices]
 
         for n in range(self.nlayers - 2, -1, -1):
             if n == self.nlayers - 2:
-                dZ = (self.layer_arrays[-1] - real_labels).reshape(batch_size, -1)
+                dZ = (
+                    self.layer_arrays[-1].reshape(batch_size, -1) - real_labels
+                )
                 previous_derivative = dZ
             else:
                 previous_derivative = np.matmul(previous_derivative, np.transpose(old_weights[n + 1]))
