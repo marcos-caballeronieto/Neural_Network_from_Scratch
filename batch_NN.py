@@ -77,18 +77,30 @@ class BatchCrossEntropyNN:
     def backpropagation(self, real_labels):
         real_labels = np.asarray(real_labels)
         batch_size = real_labels.shape[0]
+        old_weights = [weights.copy() for weights in self.weigth_matrices]
 
         for n in range(self.nlayers - 2, -1, -1):
             if n == self.nlayers - 2:
-                dZ = self.layer_arrays[-1] - real_labels
+                dZ = (self.layer_arrays[-1] - real_labels).reshape(batch_size, -1)
                 previous_derivative = dZ
             else:
-                previous_derivative = np.matmul(previous_derivative,np.transpose(self.weigth_matrices[n + 1]))
-                dZ = previous_derivative * relu_derivative(self.z_cache_arrays[n])
+                previous_derivative = np.matmul(previous_derivative, np.transpose(old_weights[n + 1]))
+                dZ = previous_derivative * relu_derivative(
+                    self.z_cache_arrays[n].reshape(batch_size, -1)
+                )
                 previous_derivative = dZ
 
-            final_derivative_w = np.matmul(np.transpose(self.layer_arrays[n]),dZ) / batch_size
-            final_derivative_b = np.sum(dZ,axis=0,keepdims=True) / batch_size
+            current_activation = self.layer_arrays[n].reshape(batch_size, -1)
+            final_derivative_w = np.matmul(np.transpose(current_activation), dZ) / batch_size
+            final_derivative_b = np.sum(dZ, axis=0, keepdims=True) / batch_size
+
+            weight_gradient_norm = np.linalg.norm(final_derivative_w)
+            if weight_gradient_norm > 5.0:
+                final_derivative_w *= 5.0 / weight_gradient_norm
+
+            bias_gradient_norm = np.linalg.norm(final_derivative_b)
+            if bias_gradient_norm > 5.0:
+                final_derivative_b *= 5.0 / bias_gradient_norm
 
             self.weigth_matrices[n] -= (self.learning_rate * final_derivative_w)
             self.bias_arrays[n] -= (self.learning_rate * final_derivative_b)
@@ -130,7 +142,50 @@ class BatchCrossEntropyNN:
         return output
 
     def calculate_accuracy(self, y_pred, y_real):
-        equal = np.equal(y_pred, y_real)
-        correct_list = [1 if equal[i][0][0] == True else 0 for i in range(0,len(equal))]
-        precision = np.sum(correct_list) / len(correct_list)
-        return precision
+        y_pred = np.asarray(y_pred)
+        y_real = np.asarray(y_real)
+
+        if y_pred.ndim > 1 and y_pred.shape[-1] > 1:
+            y_pred = np.argmax(y_pred.reshape(-1, y_pred.shape[-1]), axis=1)
+        else:
+            y_pred = y_pred.reshape(-1)
+
+        if y_real.ndim > 1 and y_real.shape[-1] > 1:
+            y_real = np.argmax(y_real.reshape(-1, y_real.shape[-1]), axis=1)
+        else:
+            y_real = y_real.reshape(-1)
+
+        return np.mean(y_pred == y_real)
+
+
+def create_benchmark_vector(length):
+    values = np.random.randint(0, 10, size=length)
+    inputs = np.zeros((length, 1, 10), dtype=np.float64)
+    labels = np.zeros((length, 1, 10), dtype=np.float64)
+
+    inputs[np.arange(length), 0, values] = 1
+    labels[np.arange(length), 0, values] = 1
+
+    return inputs, labels
+
+
+def run_mini_benchmark():
+    np.random.seed(42)
+
+    train_inputs, train_labels = create_benchmark_vector(100)
+    nn = BatchCrossEntropyNN([10, 20, 30, 10], epochs=20, learning_rate=0.2)
+    nn.train(
+        train_inputs,
+        train_labels,
+        val_data=train_inputs,
+        val_labels=train_labels,
+        batch_size=16
+    )
+
+    predictions = nn.predict(train_inputs)
+    accuracy = nn.calculate_accuracy(predictions, train_labels)
+    print(f"Mini benchmark accuracy: {accuracy:.4f}")
+
+
+if __name__ == "__main__":
+    run_mini_benchmark()
