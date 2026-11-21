@@ -13,9 +13,9 @@ def sigmoid_activation(array):
     return new_array
 
 def softmax_activation(array):
-    shifted = array - np.max(array)
+    shifted = array - np.max(array, axis=-1, keepdims=True)
     exps = np.exp(shifted)
-    return exps / np.sum(exps)
+    return exps / np.sum(exps, axis=-1, keepdims=True)
 
 ### Activation Functions Derivatives
 
@@ -77,6 +77,8 @@ class CrossEntropyNeuralNetwork:
 
 
     def backpropagation(self, real_labels):
+        old_weights = [weights.copy() for weights in self.weigth_matrices]
+
         for n in range(self.nlayers - 2, -1, -1):
             if n == (self.nlayers -2):
                 dZ = self.layer_arrays[-1] - real_labels
@@ -84,11 +86,20 @@ class CrossEntropyNeuralNetwork:
                 final_derivative_b = dZ
                 previous_derivative = dZ
             else:
-                previous_derivative = np.matmul(previous_derivative, np.transpose(self.weigth_matrices[n + 1]))
+                previous_derivative = np.matmul(previous_derivative, np.transpose(old_weights[n + 1]))
                 dadz = previous_derivative * relu_derivative(self.z_cache_arrays[n])
                 final_derivative_w = np.matmul(np.transpose(self.layer_arrays[n]), dadz) 
                 final_derivative_b = dadz
                 previous_derivative = dadz
+
+            weight_gradient_norm = np.linalg.norm(final_derivative_w)
+            if weight_gradient_norm > 5.0:
+                final_derivative_w *= 5.0 / weight_gradient_norm
+
+            bias_gradient_norm = np.linalg.norm(final_derivative_b)
+            if bias_gradient_norm > 5.0:
+                final_derivative_b *= 5.0 / bias_gradient_norm
+
             old_weigths = self.weigth_matrices[n]
             self.weigth_matrices[n] = old_weigths - (self.learning_rate * final_derivative_w)
             old_bias = self.bias_arrays[n]
@@ -103,7 +114,7 @@ class CrossEntropyNeuralNetwork:
                 self.backpropagation(labels_data[n])
             y_pred = self.predict(val_data)
             acc = self.calculate_accuracy(y_pred, val_labels)
-            print("Epoch:" + epoch + " accuracy:" + acc)
+            print("Epoch:" + str(epoch) + " accuracy:" + str(acc))
 
     def predict(self, input_data):
         results = []
@@ -119,10 +130,20 @@ class CrossEntropyNeuralNetwork:
         return output
 
     def calculate_accuracy(self, y_pred, y_real):
-        equal = np.equal(y_pred, y_real)
-        correct_list = [1 if equal[i][0][0] == True else 0 for i in range(0,len(equal))]
-        precision = np.sum(correct_list) / len(correct_list)
-        return precision
+        y_pred = np.asarray(y_pred)
+        y_real = np.asarray(y_real)
+
+        if y_pred.ndim > 1 and y_pred.shape[-1] > 1:
+            y_pred = np.argmax(y_pred.reshape(-1, y_pred.shape[-1]), axis=1)
+        else:
+            y_pred = y_pred.reshape(-1)
+
+        if y_real.ndim > 1 and y_real.shape[-1] > 1:
+            y_real = np.argmax(y_real.reshape(-1, y_real.shape[-1]), axis=1)
+        else:
+            y_real = y_real.reshape(-1)
+
+        return np.mean(y_pred == y_real)
 
 
 
@@ -147,6 +168,3 @@ def create_benchmark_vector(length):
     return vector, labels
 
 target_vector, labels = create_benchmark_vector(100)
-nn1.train(labels, labels)
-y_pred = nn1.predict(labels)
-nn1.calculate_accuracy(y_pred, labels)
