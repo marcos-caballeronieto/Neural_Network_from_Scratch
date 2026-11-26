@@ -3,3 +3,4 @@
 /__pycache__
 my_model.keras
 model.pth
+cnn_model.pth
