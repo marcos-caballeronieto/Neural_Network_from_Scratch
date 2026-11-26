@@ -1,6 +1,6 @@
 # Neural Network from Scratch
 
-This project is an educational implementation of a neural network built entirely from scratch using Python and NumPy. The goal is to deeply understand the mathematical foundations and inner workings of neural networks by implementing every component manually—without relying on high-level deep learning frameworks like TensorFlow or PyTorch.
+This project is an educational implementation of neural networks built from scratch using Python and NumPy, alongside notebook experiments with Keras and PyTorch. The goal is to understand both the mathematical foundations of neural networks and how popular deep learning frameworks are used in practice.
 
 ## Project Overview
 
@@ -81,10 +81,24 @@ architecture uses 784 input neurons, hidden layers such as `30, 40, 20`, and 10
 output neurons for digits 0 through 9. Both the sample-by-sample and mini-batch
 cross-entropy implementations are used for experimentation.
 
-### Next Steps
+### `keras_pytorch_usage.ipynb` — Keras and PyTorch Implementations
 
-The next step is to implement a convolutional neural network using Keras or another
-framework such as PyTorch. A convolutional architecture should process the images in
-their 28x28 form, use convolution and pooling layers to learn spatial features, and
-compare its accuracy and training behavior with the current from-scratch dense
-network.
+This notebook is a practical introduction to using Keras and PyTorch for digit
+classification with the provided MNIST-style dataset. It normalizes image pixels,
+creates a 90%/10% training and validation split, and prepares labels for training.
+The notebook implements and trains three models:
+
+- **Keras dense network** — A feed-forward model with 30- and 20-unit ReLU hidden
+  layers and a 10-class softmax output. It uses Adam and categorical cross-entropy,
+  and saves the trained model as `my_model.keras`. Keras is configured to use its
+  PyTorch backend in this notebook.
+- **PyTorch dense network** — A native PyTorch feed-forward model with 30- and
+  20-unit ReLU hidden layers and 10 output logits. It uses cross-entropy loss and
+  stochastic gradient descent, and saves its weights to `model.pth`.
+- **PyTorch CNN** — A convolutional model that keeps images in 28x28 form, uses two
+  convolution and max-pooling stages, then classifies with a fully connected layer.
+  It uses Adam and cross-entropy loss, evaluates on the validation and test sets, and
+  saves its weights to `cnn_model.pth`.
+
+The notebook provides hands-on practice with both framework APIs, including model
+definition, training, evaluation, prediction, and saving/loading models.
