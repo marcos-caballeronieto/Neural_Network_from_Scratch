@@ -4,3 +4,5 @@
 my_model.keras
 model.pth
 cnn_model.pth
+my_weights_batch_cross_entropy_model.npz
+my_weights_cross_entropy_model.npz
