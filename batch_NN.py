@@ -173,6 +173,35 @@ class BatchCrossEntropyNN:
 
         return np.mean(y_pred == y_real)
 
+    def save_parameters(self, path):
+        arrays = {"dimensions": np.asarray(self.dimensions)}
+        arrays.update({
+            f"weight_{i}": weights
+            for i, weights in enumerate(self.weigth_matrices)
+        })
+        arrays.update({
+            f"bias_{i}": bias
+            for i, bias in enumerate(self.bias_arrays)
+        })
+        np.savez_compressed(path, **arrays)
+
+    def load_parameters(self, path):
+        with np.load(path, allow_pickle=False) as saved:
+            dimensions = saved["dimensions"].tolist()
+            if dimensions != self.dimensions:
+                raise ValueError(
+                    f"Saved network dimensions {dimensions} don't match {self.dimensions}"
+                )
+
+            self.weigth_matrices = [
+                saved[f"weight_{i}"].copy()
+                for i in range(len(self.weigth_matrices))
+            ]
+            self.bias_arrays = [
+                saved[f"bias_{i}"].copy()
+                for i in range(len(self.bias_arrays))
+            ]
+
 
 def create_benchmark_vector(length):
     values = np.random.randint(0, 10, size=length)
