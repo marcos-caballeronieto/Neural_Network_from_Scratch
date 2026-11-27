@@ -129,6 +129,13 @@ class CrossEntropyNeuralNetwork:
         output[0,np.argmax(pred_vector, axis=None)] = 1
         return output
 
+    def transform_to_digit(self, labels):
+        labels = np.asarray(labels)
+        if labels.ndim > 1 and labels.shape[-1] > 1:
+            return np.argmax(labels, axis=-1).reshape(-1)
+        else:
+            return labels.reshape(-1)
+
     def calculate_accuracy(self, y_pred, y_real):
         y_pred = np.asarray(y_pred)
         y_real = np.asarray(y_real)
